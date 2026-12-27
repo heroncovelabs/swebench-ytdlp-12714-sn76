@@ -2273,6 +2273,15 @@ class InfoExtractor:
                         })
                     codecs = parse_codecs(last_stream_inf.get('CODECS'))
                     f.update(codecs)
+                    # A variant without any codec info and without any video
+                    # attributes (RESOLUTION, FRAME-RATE, VIDEO-RANGE, VIDEO) is
+                    # most likely an audio-only rendition. Mark it as such so
+                    # that it is sorted by bitrate together with other audio-only
+                    # formats instead of being treated as an unknown (possibly
+                    # video) format that outranks them
+                    if not codecs and not any(last_stream_inf.get(attr) for attr in (
+                            'RESOLUTION', 'FRAME-RATE', 'VIDEO-RANGE', 'VIDEO')):
+                        f['vcodec'] = 'none'
                     audio_group_id = last_stream_inf.get('AUDIO')
                     # As per [1, 4.3.4.1.1] any EXT-X-STREAM-INF tag which
                     # references a rendition group MUST have a CODECS attribute.
